@@ -201,27 +201,28 @@ public class Main {
 
                 case 10:
                     // Load inventory from CSV
-
-                    // Check that the file exists first
-                    if (!new java.io.File(filename).exists()) {
-                        System.out.println("Save file not found.");
-                        break;
-                    }
-
                     ArrayList<Loot> loadedItems =
                             fileManager.loadInventory(filename);
 
-                    // Replace current inventory with loaded items
-                    inventory.getItems().clear();
+                    // Only update inventory if loading succeeded
+                    if (loadedItems != null) {
 
-                    for (Loot loot : loadedItems) {
-                        inventory.addLoot(loot);
+                        inventory.getItems().clear();
+
+                        for (Loot loot : loadedItems) {
+                            inventory.addLoot(loot);
+                        }
+
+                        // Refresh HashMap after loading
+                        manager = new InventoryManager(inventory.getItems());
+
+                        System.out.println("Inventory updated from CSV.");
+
+                    } else {
+
+                        System.out.println(
+                                "Inventory was not changed because loading failed.");
                     }
-
-                    // Refresh HashMap after loading
-                    manager = new InventoryManager(inventory.getItems());
-
-                    System.out.println("Inventory updated from CSV.");
                     break;
 
                 case 11:
