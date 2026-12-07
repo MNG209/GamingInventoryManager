@@ -5,15 +5,16 @@
  * Course: CPSC 39
  *
  * Description:
- * Main program for the Gaming Inventory Manager.
- * Provides a menu for adding, removing, searching,
- * sorting, and displaying inventory statistics.
+ * Main menu for the gaming inventory application.
+ * Allows users to add, remove, search, sort, save,
+ * and load gaming loot.
  *
  * Source: Developed with assistance from ChatGPT.
  */
 
 package gaminginventory;
 
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
@@ -22,15 +23,20 @@ public class Main {
 
         Scanner input = new Scanner(System.in);
 
-        // Create inventory and inventory manager
+        // Create the inventory, manager, and file manager
         Inventory inventory = new Inventory();
         InventoryManager manager =
                 new InventoryManager(inventory.getItems());
 
+        FileManager fileManager = new FileManager();
+
+        // CSV file location
+        String filename = "src/Loot.csv";
+
         int choice = 0;
 
-        // Keep the program running until the user exits
-        while (choice != 8) {
+        // Continue until the user exits
+        while (choice != 11) {
 
             System.out.println("\n=================================");
             System.out.println("    GAMING INVENTORY MANAGER");
@@ -38,14 +44,17 @@ public class Main {
             System.out.println("1. Add Loot");
             System.out.println("2. Remove Loot");
             System.out.println("3. View Inventory");
-            System.out.println("4. Search Loot");
-            System.out.println("5. Sort Inventory");
-            System.out.println("6. View Statistics");
-            System.out.println("7. View Total Loot Entries");
-            System.out.println("8. Exit");
+            System.out.println("4. Linear Search");
+            System.out.println("5. HashMap Search");
+            System.out.println("6. Sort Inventory");
+            System.out.println("7. View Statistics");
+            System.out.println("8. View Total Loot Entries");
+            System.out.println("9. Save Inventory");
+            System.out.println("10. Load Inventory");
+            System.out.println("11. Exit");
             System.out.print("Enter your choice: ");
 
-            // Check if the user entered a number
+            // Validate menu input
             if (input.hasNextInt()) {
                 choice = input.nextInt();
                 input.nextLine();
@@ -58,7 +67,7 @@ public class Main {
             switch (choice) {
 
                 case 1:
-                    // Add new loot
+                    // Add loot
                     System.out.print("Enter loot name: ");
                     String name = input.nextLine();
 
@@ -84,7 +93,11 @@ public class Main {
 
                     if (name.trim().isEmpty() ||
                             category.trim().isEmpty() ||
-                            quantity < 0 || value < 0) {
+                            name.contains(",") ||
+                            category.contains(",") ||
+                            quantity < 0 || value < 0 ||
+                            !Double.isFinite(value)) {
+
                         System.out.println("Invalid loot information.");
                         break;
                     }
@@ -94,14 +107,14 @@ public class Main {
 
                     inventory.addLoot(newLoot);
 
-                    // Refresh manager so HashMap includes the new item
+                    // Refresh the HashMap
                     manager = new InventoryManager(inventory.getItems());
 
                     System.out.println("Loot added successfully!");
                     break;
 
                 case 2:
-                    // Remove loot by name
+                    // Remove loot
                     System.out.print("Enter loot name to remove: ");
                     String removeName = input.nextLine();
 
@@ -117,12 +130,11 @@ public class Main {
                     break;
 
                 case 3:
-                    // Display all inventory items
                     inventory.displayInventory();
                     break;
 
                 case 4:
-                    // Search for loot using linear search
+                    // Linear search
                     System.out.print("Enter loot name to search: ");
                     String searchName = input.nextLine();
 
@@ -136,25 +148,65 @@ public class Main {
                     break;
 
                 case 5:
-                    // Sort inventory alphabetically
+                    // HashMap search
+                    System.out.print("Enter loot name to search: ");
+                    String hashName = input.nextLine();
+
+                    Loot hashResult = manager.hashSearch(hashName);
+
+                    if (hashResult != null) {
+                        System.out.println("Found: " + hashResult);
+                    } else {
+                        System.out.println("Loot not found.");
+                    }
+                    break;
+
+                case 6:
+                    // Merge sort
                     manager.mergeSort();
+
                     System.out.println("Inventory sorted successfully!");
                     inventory.displayInventory();
                     break;
 
-                case 6:
-                    // Display inventory statistics
+                case 7:
+                    // Inventory statistics
                     manager.displayStatistics();
                     break;
 
-                case 7:
-                    // Display number of loot entries
+                case 8:
                     System.out.println("Total Loot Entries: "
                             + inventory.getItemCount());
                     break;
 
-                case 8:
-                    System.out.println("Thanks for using Gaming Inventory Manager!");
+                case 9:
+                    // Save inventory to CSV
+                    fileManager.saveInventory(
+                            inventory.getItems(), filename);
+                    break;
+
+                case 10:
+                    // Load inventory from CSV
+                    ArrayList<Loot> loadedItems =
+                            fileManager.loadInventory(filename);
+
+                    // Clear the current inventory before loading
+                    inventory.getItems().clear();
+
+                    // Add the loaded items
+                    for (Loot loot : loadedItems) {
+                        inventory.addLoot(loot);
+                    }
+
+                    // Refresh the HashMap after loading
+                    manager = new InventoryManager(inventory.getItems());
+
+                    System.out.println("Inventory updated from CSV.");
+                    break;
+
+                case 11:
+                    System.out.println(
+                            "Thanks for using Gaming Inventory Manager!");
                     break;
 
                 default:
