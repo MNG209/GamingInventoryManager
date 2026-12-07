@@ -5,27 +5,38 @@
  * Course: CPSC 39
  *
  * Description:
- * Manages a collection of loot items using an ArrayList.
+ * Manages loot items using an ArrayList.
+ * Uses a LinkedList to track inventory activity.
  * Allows items to be added, removed, and displayed.
+ *
+ * Source: Developed with assistance from ChatGPT.
  */
 
 package gaminginventory;
 
 import java.util.ArrayList;
+import java.util.LinkedList;
 
 public class Inventory {
 
     // Stores all loot items
     private ArrayList<Loot> items;
 
+    // Stores inventory activity history
+    private LinkedList<String> history;
+
     // Constructor
     public Inventory() {
         items = new ArrayList<Loot>();
+        history = new LinkedList<String>();
     }
 
     // Adds loot to the inventory
     public void addLoot(Loot loot) {
         items.add(loot);
+
+        // Record the action in the LinkedList
+        history.add("Added: " + loot.getName());
     }
 
     // Removes loot by name
@@ -34,6 +45,10 @@ public class Inventory {
         for (int i = 0; i < items.size(); i++) {
 
             if (items.get(i).getName().equalsIgnoreCase(name)) {
+
+                // Record the removed item
+                history.add("Removed: " + items.get(i).getName());
+
                 items.remove(i);
                 return true;
             }
@@ -47,6 +62,7 @@ public class Inventory {
 
         if (items.isEmpty()) {
             System.out.println("Your inventory is empty.");
+
         } else {
 
             System.out.println("\n===== YOUR INVENTORY =====");
@@ -57,13 +73,29 @@ public class Inventory {
         }
     }
 
-    // Returns number of different loot entries
+    // Returns the number of different loot entries
     public int getItemCount() {
         return items.size();
     }
-    
- // Returns the inventory's loot collection
+
+    // Returns the inventory's loot collection
     public ArrayList<Loot> getItems() {
         return items;
+    }
+
+    // Displays inventory activity history
+    public void displayHistory() {
+
+        System.out.println("\n===== INVENTORY HISTORY =====");
+
+        if (history.isEmpty()) {
+            System.out.println("No inventory activity yet.");
+
+        } else {
+
+            for (String action : history) {
+                System.out.println(action);
+            }
+        }
     }
 }
