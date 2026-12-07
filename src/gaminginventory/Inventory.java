@@ -61,4 +61,9 @@ public class Inventory {
     public int getItemCount() {
         return items.size();
     }
+    
+ // Returns the inventory's loot collection
+    public ArrayList<Loot> getItems() {
+        return items;
+    }
 }
