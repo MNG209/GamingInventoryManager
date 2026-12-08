@@ -7,9 +7,9 @@
  * Description:
  * Manages loot items using an ArrayList.
  * Uses a LinkedList to track inventory activity.
- * Allows items to be added, removed, and displayed.
+ * Prevents duplicate loot entries.
  *
- * Source: Developed with assistance from ChatGPT.
+ * Source: Assistance from ChatGPT and Gemini
  */
 
 package gaminginventory;
@@ -32,11 +32,25 @@ public class Inventory {
     }
 
     // Adds loot to the inventory
-    public void addLoot(Loot loot) {
+    public boolean addLoot(Loot loot) {
+
+        // Check if the item already exists
+        for (Loot item : items) {
+
+            if (item.getName().trim().equalsIgnoreCase(
+                    loot.getName().trim())) {
+
+                System.out.println("This loot already exists in your inventory.");
+                return false;
+            }
+        }
+
         items.add(loot);
 
-        // Record the action in the LinkedList
+        // Record the action
         history.add("Added: " + loot.getName());
+
+        return true;
     }
 
     // Removes loot by name
@@ -44,9 +58,8 @@ public class Inventory {
 
         for (int i = 0; i < items.size(); i++) {
 
-            if (items.get(i).getName().equalsIgnoreCase(name)) {
+            if (items.get(i).getName().trim().equalsIgnoreCase(name.trim())) {
 
-                // Record the removed item
                 history.add("Removed: " + items.get(i).getName());
 
                 items.remove(i);
@@ -78,7 +91,7 @@ public class Inventory {
         return items.size();
     }
 
-    // Returns the inventory's loot collection
+    // Returns the inventory collection
     public ArrayList<Loot> getItems() {
         return items;
     }

@@ -3,11 +3,13 @@
  * File: InventoryManager.java
  * Author: Mark Gonzales
  * Course: CPSC 39
- * 
+ *
  * Description:
  * Handles searching, sorting, and statistics for loot items.
  * Uses a HashMap for faster searching and implements
- * linear search and merge sort algorithms
+ * linear search and recursive merge sort.
+ *
+ * Source: Assistance from ChatGPT and Gemini
  */
 
 package gaminginventory;
@@ -16,47 +18,53 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class InventoryManager {
-	
-	//Stores loot items
-	private ArrayList<Loot> items;
-	
-	// HashMap for searching loot by name
-	private HashMap<String, Loot> lootMap;
-	
-	// Constructor
-	public InventoryManager(ArrayList<Loot> items) {
-		this.items = items;
-		lootMap = new HashMap<String , Loot>();
-		
-		// Add existing loot to the HashMap
-		for (Loot loot : items) {
-			lootMap.put(loot.getName().toLowerCase(), loot);
-		}
-	}
-	
-	/*
-	 * Algorithm: Linear Search
-	 * Searches through the inventory for a matching item name.
-	 * Time Complexity: 0(n)
-	 */
-	public Loot linearSearch(String name) {
-		
-		for (Loot loot :items) {
-			
-			if (loot.getName().equalsIgnoreCase(name)) {
-				return loot;
-			}
-		}
-		return null;
-	}
-	
-	// Searches for loot using HashMap
-	// Average Time Complexity: 0(1)
-	public Loot hashSearch(String name) {
-		return lootMap.get(name.toLowerCase());
-	}
-	
-	/*
+
+    // Stores loot items
+    private ArrayList<Loot> items;
+
+    // HashMap for searching loot by name
+    private HashMap<String, Loot> lootMap;
+
+    // Constructor
+    public InventoryManager(ArrayList<Loot> items) {
+
+        this.items = items;
+        lootMap = new HashMap<String, Loot>();
+
+        // Add existing loot to the HashMap
+        for (Loot loot : items) {
+            lootMap.put(loot.getName().trim().toLowerCase(), loot);
+        }
+    }
+
+    /*
+     * Algorithm: Linear Search
+     * Searches through the inventory for a matching item name.
+     * Time Complexity: O(n)
+     */
+    public Loot linearSearch(String name) {
+
+        for (Loot loot : items) {
+
+            if (loot.getName().trim().equalsIgnoreCase(name.trim())) {
+                return loot;
+            }
+        }
+
+        return null;
+    }
+
+    /*
+     * HashMap Search
+     * Searches for loot using its name as a key.
+     * Average Time Complexity: O(1)
+     */
+    public Loot hashSearch(String name) {
+
+        return lootMap.get(name.trim().toLowerCase());
+    }
+
+    /*
      * Algorithm: Inventory Statistics
      * Calculates the total quantity and value of all loot.
      * Time Complexity: O(n)

@@ -9,7 +9,7 @@
  * Includes error handling to prevent invalid files from
  * causing problems when loading inventory data.
  *
- * Source: Developed with assistance from ChatGPT.
+ * Source: Assistance from ChatGPT and Gemini
  */
 
 package gaminginventory;
@@ -31,6 +31,7 @@ public class FileManager {
     public void saveInventory(ArrayList<Loot> items, String filename) {
 
         try {
+
             PrintWriter writer = new PrintWriter(new FileWriter(filename));
 
             for (Loot loot : items) {
@@ -65,11 +66,13 @@ public class FileManager {
 
         // Check whether the file exists
         if (!file.exists()) {
+
             System.out.println("Error: Inventory file does not exist.");
             return null;
         }
 
         try {
+
             Scanner fileScanner = new Scanner(file);
 
             while (fileScanner.hasNextLine()) {
@@ -81,10 +84,12 @@ public class FileManager {
                     continue;
                 }
 
+                // Separate CSV values
                 String[] data = line.split(",", -1);
 
                 // Check that each line has four values
                 if (data.length != 4) {
+
                     System.out.println("Error: Invalid CSV format.");
                     fileScanner.close();
                     return null;
@@ -97,8 +102,10 @@ public class FileManager {
                 double value = Double.parseDouble(data[3].trim());
 
                 // Check for invalid item information
-                if (name.isEmpty() || category.isEmpty() ||
-                        quantity < 0 || value < 0 ||
+                if (name.isEmpty() ||
+                        category.isEmpty() ||
+                        quantity < 0 ||
+                        value < 0 ||
                         !Double.isFinite(value)) {
 
                     System.out.println("Error: Invalid loot information.");
@@ -114,6 +121,7 @@ public class FileManager {
             fileScanner.close();
 
             System.out.println("Inventory loaded successfully!");
+
             return items;
 
         } catch (IOException e) {
